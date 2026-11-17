@@ -91,6 +91,7 @@
       "narrative_log": [{"actor_id": null, "kind": "narration", "revision": 2, "text": "The Crooked Tankard's door swings shut behind Alpha, Beta. Pipe smoke hangs in the rafters, and a bard by the hearth tunes a battered lute.", "timestamp": "2026-01-01T12:00:00+00:00"}],
       "npcs": {},
       "phase": "exploration",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 2,
       "rooms": {
         "back_alley": {
@@ -246,6 +247,7 @@
       "narrative_log": [],
       "npcs": {},
       "phase": "creation",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 1,
       "rooms": {
         "back_alley": {

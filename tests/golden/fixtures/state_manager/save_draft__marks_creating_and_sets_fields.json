@@ -18,6 +18,7 @@
       "narrative_log": [],
       "npcs": {},
       "phase": "creation",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 2,
       "rooms": {
         "back_alley": {
@@ -100,6 +101,7 @@
       "narrative_log": [],
       "npcs": {},
       "phase": "creation",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 1,
       "rooms": {
         "back_alley": {
