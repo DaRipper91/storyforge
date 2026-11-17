@@ -439,8 +439,8 @@ func _add_identity_ring(color: Color) -> void:
 	var ring := MeshInstance3D.new()
 	ring.name = "IdentityRing"
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.30
-	torus.outer_radius = 0.34
+	torus.inner_radius = 0.34
+	torus.outer_radius = 0.39
 	ring.mesh = torus
 	_ring_mat = StandardMaterial3D.new()
 	_ring_mat.albedo_color = color

@@ -16,53 +16,58 @@ extends RefCounted
 
 const MODEL_ROOT := "res://assets/models/"
 
-## Standing height (metres, on a 1 m grid cell) used when nothing else says.
-const DEFAULT_HEIGHT := 0.9
+## World scale: one grid cell is 1 m and a person is ~1.7 m tall. The original tokens were 0.9 tall
+## (miniature scale); every height below is that old value times this factor (rounded to sane
+## real-world sizes). CharacterModel.DEFAULT_HEIGHT uses the same factor.
+const WORLD_SCALE := 1.9
+
+## Standing height (metres, on a 1 m grid cell) used when nothing else says: a 1.7 m person.
+const DEFAULT_HEIGHT := 0.9 * WORLD_SCALE
 
 ## Archetype table. "path" is relative to MODEL_ROOT without ".glb".
 ## "height" is the mini's standing height after normalisation.
 const SPRITE_MODELS := {
 	# Named NPCs
-	"npc_kodrik":     {"path": "humanoid/npc_warrior",   "height": 0.95},
-	"npc_danna":      {"path": "humanoid/npc_royal",     "height": 0.90},
-	"npc_jon":        {"path": "humanoid/npc_default",   "height": 0.90},
-	"npc_haylie":     {"path": "humanoid/npc_default",   "height": 0.88},
-	"npc_samael":     {"path": "humanoid/npc_mage",      "height": 0.95},
-	"npc_cinder":     {"path": "humanoid/npc_performer", "height": 0.90},
-	"npc_bryne":      {"path": "humanoid/npc_default",   "height": 0.90},
-	"npc_nathis":     {"path": "humanoid/npc_default",   "height": 0.90},
+	"npc_kodrik":     {"path": "humanoid/npc_warrior",   "height": 1.80},
+	"npc_danna":      {"path": "humanoid/npc_royal",     "height": 1.70},
+	"npc_jon":        {"path": "humanoid/npc_default",   "height": 1.70},
+	"npc_haylie":     {"path": "humanoid/npc_default",   "height": 1.65},
+	"npc_samael":     {"path": "humanoid/npc_mage",      "height": 1.80},
+	"npc_cinder":     {"path": "humanoid/npc_performer", "height": 1.70},
+	"npc_bryne":      {"path": "humanoid/npc_default",   "height": 1.70},
+	"npc_nathis":     {"path": "humanoid/npc_default",   "height": 1.70},
 	# Mykael: the codex describes a large man, so a wide warrior, not a bear.
-	"npc_bear":       {"path": "humanoid/npc_warrior",   "height": 1.00},
-	"npc_mykael":     {"path": "humanoid/npc_warrior",   "height": 1.00},
+	"npc_bear":       {"path": "humanoid/npc_warrior",   "height": 1.90},
+	"npc_mykael":     {"path": "humanoid/npc_warrior",   "height": 1.90},
 	# Beasts
-	"npc_dog":        {"path": "animals/dog",  "height": 0.45},
-	"npc_dog_black":  {"path": "animals/dog",  "height": 0.50},
-	"npc_teddy":      {"path": "animals/dog",  "height": 0.35},
-	"npc_wolf":       {"path": "animals/wolf", "height": 0.80},
-	"npc_cat":        {"path": "animals/cat",  "height": 0.30},
-	"npc_cat_white":  {"path": "animals/cat",  "height": 0.30},
-	"npc_cat_black":  {"path": "animals/cat",  "height": 0.30},
+	"npc_dog":        {"path": "animals/dog",  "height": 0.60},
+	"npc_dog_black":  {"path": "animals/dog",  "height": 0.65},
+	"npc_teddy":      {"path": "animals/dog",  "height": 0.45},
+	"npc_wolf":       {"path": "animals/wolf", "height": 0.90},
+	"npc_cat":        {"path": "animals/cat",  "height": 0.28},
+	"npc_cat_white":  {"path": "animals/cat",  "height": 0.28},
+	"npc_cat_black":  {"path": "animals/cat",  "height": 0.28},
 	# Enemies by kind (matched from the enemy id stem, e.g. "ghoul_01" → "ghoul")
-	"skeleton":       {"path": "enemies/skeleton",       "height": 0.90},
-	"ghoul":          {"path": "enemies/ghoul",          "height": 0.90},
-	"bandit":         {"path": "enemies/bandit",         "height": 0.90},
-	"thug":           {"path": "enemies/thug",           "height": 0.95},
-	"animated_armor": {"path": "enemies/animated_armor", "height": 1.00},
-	"shadow":         {"path": "enemies/shadow",         "height": 0.90},
-	"race_enemy":     {"path": "enemies/race_enemy",     "height": 0.90},
+	"skeleton":       {"path": "enemies/skeleton",       "height": 1.75},
+	"ghoul":          {"path": "enemies/ghoul",          "height": 1.75},
+	"bandit":         {"path": "enemies/bandit",         "height": 1.75},
+	"thug":           {"path": "enemies/thug",           "height": 1.85},
+	"animated_armor": {"path": "enemies/animated_armor", "height": 2.00},
+	"shadow":         {"path": "enemies/shadow",         "height": 1.75},
+	"race_enemy":     {"path": "enemies/race_enemy",     "height": 1.75},
 	# Enemies by sprite_key, as the seed and character_factory emit them
-	"enemy_humanoid":  {"path": "enemies/bandit",         "height": 0.90},
-	"enemy_undead":    {"path": "enemies/skeleton",       "height": 0.90},
-	"enemy_construct": {"path": "enemies/animated_armor", "height": 1.00},
-	"enemy_race":      {"path": "enemies/race_enemy",     "height": 0.90},
+	"enemy_humanoid":  {"path": "enemies/bandit",         "height": 1.75},
+	"enemy_undead":    {"path": "enemies/skeleton",       "height": 1.75},
+	"enemy_construct": {"path": "enemies/animated_armor", "height": 2.00},
+	"enemy_race":      {"path": "enemies/race_enemy",     "height": 1.75},
 	# Dragons
-	"dragon_red":     {"path": "dragons/dragon_red",   "height": 1.60},
-	"dragon_green":   {"path": "dragons/dragon_green", "height": 1.60},
-	"dragon_blue":    {"path": "dragons/dragon_blue",  "height": 1.60},
-	"dragon_black":   {"path": "dragons/dragon_black", "height": 1.60},
-	"dragon_white":   {"path": "dragons/dragon_white", "height": 1.60},
-	"dragon_gold":    {"path": "dragons/dragon_gold",  "height": 1.60},
-	"dragon_whelp":   {"path": "dragons/dragon_whelp", "height": 0.90},
+	"dragon_red":     {"path": "dragons/dragon_red",   "height": 3.50},
+	"dragon_green":   {"path": "dragons/dragon_green", "height": 3.50},
+	"dragon_blue":    {"path": "dragons/dragon_blue",  "height": 3.50},
+	"dragon_black":   {"path": "dragons/dragon_black", "height": 3.50},
+	"dragon_white":   {"path": "dragons/dragon_white", "height": 3.50},
+	"dragon_gold":    {"path": "dragons/dragon_gold",  "height": 3.50},
+	"dragon_whelp":   {"path": "dragons/dragon_whelp", "height": 1.50},
 }
 
 const RACE_GROUPS := {

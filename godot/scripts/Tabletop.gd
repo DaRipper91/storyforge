@@ -9,6 +9,9 @@ extends Node3D
 var _miniatures: Dictionary = {}
 const CELL_SIZE   = 1.0
 const MINI_Y      = 0.05   # sits on top of floor tile
+const MINI_PICK_HEIGHT := 0.85  # click-pick sphere centre above the feet (half of a 1.7 m person)
+const MINI_PICK_RADIUS := 0.7   # ... and its radius
+const HP_BAR_HEIGHT    := 2.2   # enemy HP bar above the feet: clears a 1.75-2.0 m token
 const RaceMiniScene = preload("res://scenes/RaceMini.tscn")
 
 # ─── Dungeon geometry ───────────────────────────────────────────────
@@ -70,11 +73,14 @@ var _cam_pitch:    float = -45.0
 # The Tabletop camera is ORTHOGRAPHIC: moving it further away does not make anything smaller, only
 # Camera3D.size does. _cam_distance is kept as the single zoom value (wheel, pinch, reset) and is
 # converted to the camera's ortho size in _update_camera(). 14.14 distance == size 20 (the old fixed
-# value); the default is much closer so a 0.9 m mini is ~85 px tall on a phone.
+# value). World scale is 1 cell = 1 m and a person = 1.7 m (ModelLibrary.WORLD_SCALE): at the default
+# ortho size ~9.2 a person is ~94 px tall in base (1280x720) pixels, ~140 px on a 1080p phone screen.
 const CAM_SIZE_PER_DISTANCE := 1.41421356
-const CAM_DISTANCE_DEFAULT  := 5.66   # ortho size ~8
-const CAM_DISTANCE_MIN      := 3.5    # ortho size ~5
-const CAM_DISTANCE_MAX      := 21.0   # ortho size ~30
+const CAM_DISTANCE_DEFAULT  := 6.5    # ortho size ~9.2
+const CAM_DISTANCE_MIN      := 3.8    # ortho size ~5.4
+const CAM_DISTANCE_MAX      := 24.0   # ortho size ~34
+# The camera orbits a point at chest height of a 1.7 m person, not the floor under their feet.
+const CAM_PIVOT_HEIGHT      := 0.8
 var _cam_distance: float = CAM_DISTANCE_DEFAULT
 var _cam_target:   Vector3 = Vector3.ZERO
 var _is_orbiting:  bool = false
@@ -789,8 +795,9 @@ func _update_camera():
 		_cam_distance * -sin(pitch),
 		_cam_distance * cp * cos(yaw)
 	)
-	camera.position = _cam_target + offset
-	camera.look_at(_cam_target, Vector3.UP)
+	var pivot := _cam_target + Vector3(0.0, CAM_PIVOT_HEIGHT, 0.0)
+	camera.position = pivot + offset
+	camera.look_at(pivot, Vector3.UP)
 	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 		camera.size = _cam_distance * CAM_SIZE_PER_DISTANCE
 
@@ -1085,8 +1092,8 @@ func _spawn_enemy_token(enemy_id: String, data: Dictionary) -> void:
 
 	# Red glow ring regardless of model
 	var ring_mesh := CylinderMesh.new()
-	ring_mesh.top_radius    = CELL_SIZE * 0.30
-	ring_mesh.bottom_radius = CELL_SIZE * 0.30
+	ring_mesh.top_radius    = CELL_SIZE * 0.36
+	ring_mesh.bottom_radius = CELL_SIZE * 0.36
 	ring_mesh.height        = 0.04
 	ring_mesh.radial_segments = 16
 	var ring_mat := StandardMaterial3D.new()
@@ -1235,6 +1242,9 @@ func spawn_miniature(character_id: String, grid_pos: Vector2, race_id: String, c
 	var model := ModelLibrary.instantiate_for_race(character_id, race_id)
 	if model:
 		root.use_model(model, RaceMini.RACE_COLORS.get(race_id, Color(0.3, 0.5, 0.8)))
+	if _miniatures.is_empty():
+		_cam_target = root.position   # nobody selected yet: frame the first hero, not the room centre
+		_update_camera()
 	_miniatures[character_id] = root
 	return root
 
@@ -1272,12 +1282,15 @@ func _try_select_mini(screen_pos: Vector2) -> void:
 	var closest_dist := INF
 	for cid in _miniatures:
 		var mini: Node3D = _miniatures[cid]
-		var to_ray := mini.global_position - ray_origin
+		# Pick against the body centre (chest of a 1.7 m person), not the feet: a click on the head
+		# or torso must hit even though the camera looks down at 45 degrees.
+		var body_centre := mini.global_position + Vector3(0.0, MINI_PICK_HEIGHT, 0.0)
+		var to_ray := body_centre - ray_origin
 		var proj   := to_ray.dot(ray_dir)
 		if proj < 0:
 			continue
 		var closest_pt := ray_origin + ray_dir * proj
-		if mini.global_position.distance_to(closest_pt) < 0.55 and proj < closest_dist:
+		if body_centre.distance_to(closest_pt) < MINI_PICK_RADIUS and proj < closest_dist:
 			closest_dist = proj
 			closest_cid  = cid
 
@@ -2129,15 +2142,15 @@ func _setup_keyhints() -> void:
 func _add_enemy_hp_bar(root: Node3D, hp: int, hp_max: int) -> void:
 	var bar := Node3D.new()
 	bar.name = "HPBar"
-	bar.position = Vector3(0.0, 1.35, 0.0)
+	bar.position = Vector3(0.0, HP_BAR_HEIGHT, 0.0)
 
 	var frac: float = clamp(float(hp) / float(maxi(1, hp_max)), 0.0, 1.0)
-	var bar_w := 0.62
+	var bar_w := 0.85
 
 	# Background (dark maroon)
 	var bg := MeshInstance3D.new()
 	var bg_mesh := QuadMesh.new()
-	bg_mesh.size = Vector2(bar_w + 0.04, 0.085)
+	bg_mesh.size = Vector2(bar_w + 0.05, 0.11)
 	bg.mesh = bg_mesh
 	var bg_mat := StandardMaterial3D.new()
 	bg_mat.albedo_color  = Color(0.22, 0.02, 0.02, 0.92)
@@ -2152,7 +2165,7 @@ func _add_enemy_hp_bar(root: Node3D, hp: int, hp_max: int) -> void:
 	if frac > 0.0:
 		var fg := MeshInstance3D.new()
 		var fg_mesh := QuadMesh.new()
-		fg_mesh.size = Vector2(bar_w * frac, 0.075)
+		fg_mesh.size = Vector2(bar_w * frac, 0.095)
 		fg.mesh = fg_mesh
 		var c := Color(1.0 - frac, frac * 0.85, 0.05, 1.0)
 		var fg_mat := StandardMaterial3D.new()

@@ -23,7 +23,7 @@ const NEUTRAL_ID := "humanoid_default"
 
 ## Standing height in world units: same as ModelLibrary.DEFAULT_HEIGHT, so a player model
 ## matches every other GLB token on the board (a cell is 1.0).
-const DEFAULT_HEIGHT := 0.9
+const DEFAULT_HEIGHT := 0.9 * ModelLibrary.WORLD_SCALE
 
 ## Group glow colours; mirrors Tabletop.RACE_COLORS (which lives in a 2000-line scene script).
 const GROUP_ACCENT := {
