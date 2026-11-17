@@ -1,0 +1,18 @@
+# Codex Game Studios; see .codex/docs/config-resolution.md
+schema_version: 1
+framework:
+  version: 1.2.0
+  runtime: codex
+  kit_version: 1.0.0
+modes:
+  automation: guided
+updates:
+  check: false
+# Rigor defaults to minimal. Do not pin its six derived settings here.
+engine:
+  name: Godot
+  language: "GDScript"
+specialists:
+  code: godot-gdscript-specialist
+  shader: godot-shader-specialist
+  ui: godot-specialist

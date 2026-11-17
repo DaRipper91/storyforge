@@ -1,0 +1,350 @@
+{
+  "voidwraith": {
+    "status": "generated",
+    "file": "voidwraith-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-ab40a428-9687-4513-9b83-6aa10d86be9c.png",
+    "name": "Voidwraith",
+    "group": "Cosmic",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "4c797f32804e8024a29ba9f726e0d0f9a147ccab84c10de3bc8a390595bf82aa"
+  },
+  "nullshade": {
+    "status": "generated",
+    "file": "nullshade-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-0a779d69-ba57-43db-815c-a57449b78509.png",
+    "name": "Nullshade",
+    "group": "Cosmic",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "d8f8ad56d802cc9f11a4ad3646a09a47eabe92658c24407097b0fbb6d81be980"
+  },
+  "thornmimic": {
+    "status": "generated",
+    "file": "thornmimic-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-230d91e5-4e0e-4f25-94d8-b3dc8cdd9738.png",
+    "name": "Thornmimic",
+    "group": "Primal",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "826ad7269765f7478b680b2e6416e56c78ad7faa62d9d5b788c499c1738fbc38"
+  },
+  "solar-lord": {
+    "status": "generated",
+    "file": "solar-lord-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-b5948891-a7d1-4f90-9770-1e8177eabaf0.png",
+    "name": "Solar-Lord",
+    "group": "Primal",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "77055c31230ad7cd3d3db6d2b20ea524922504c25c5741b74f998547f4dc4c86"
+  },
+  "cinderkin": {
+    "status": "generated",
+    "file": "cinderkin-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-141dc3fe-e2b1-4a54-ba68-09eb6ac42a83.png",
+    "name": "Cinderkin",
+    "group": "Primal",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "93644eec2b656eeedd44676d39e4f45fba2fdcb75ca5246f97f66e7f4203a2fd"
+  },
+  "iron-locust": {
+    "status": "generated",
+    "file": "iron-locust-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-ebc1b415-5288-4c36-bd39-c8ccd2953fd9.png",
+    "name": "Iron-Locust",
+    "group": "Cosmic",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "50657f6e8fa124a6a42d7c860562c776a69c9d682bbd5ba92b6198ac6b2d144e"
+  },
+  "embervein": {
+    "status": "generated",
+    "file": "embervein-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-8fb6a58a-e18d-477b-87f9-5a828388ed32.png",
+    "name": "Embervein",
+    "group": "Cosmic",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c9d8008a73b4096193202c5bee9d9fd224b8a4c8a0d0211eaeb165373c6be80b"
+  },
+  "riftwalker": {
+    "status": "generated",
+    "file": "riftwalker-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-9a2a6217-1627-4368-81cf-dc73b6b8924b.png",
+    "name": "Riftwalker",
+    "group": "Cosmic",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "dd660e094da9d656954b73d11941471eba28df536c9f193388a7bcb44ad86900"
+  },
+  "deep-tyrant": {
+    "status": "generated",
+    "file": "deep-tyrant-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-80eb03d4-c24a-46eb-959d-b896ed08642c.png",
+    "name": "Deep-Tyrant",
+    "group": "Primal",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "a396dd1d60f73804429cf798db54b7a5eb37f592d47b5193726367904cc70824"
+  },
+  "grimcrow": {
+    "status": "generated",
+    "file": "grimcrow-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-d80cfbff-1f1f-4dae-9892-238cb0fbb0be.png",
+    "name": "Grimcrow",
+    "group": "Primal",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c9359c5f3934b0ee7e92c732393790fc7ee88c3c6cc045efb73fe2b2219dbacb"
+  },
+  "dreamhusk": {
+    "status": "generated",
+    "file": "dreamhusk-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-d2def5f8-7ae8-4ca9-955a-d57756c94ca7.png",
+    "name": "Dreamhusk",
+    "group": "Eldritch",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "eed6d61f19a356d1d22a9cfd7acda4b8648cf09db6033e62a1029d8b7a7f598e"
+  },
+  "mindspider": {
+    "status": "generated",
+    "file": "mindspider-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-facae1ef-2061-4e3c-858a-35eb98ab51ec.png",
+    "name": "Mindspider",
+    "group": "Eldritch",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "71ae526780642ca693c2f8d99783c287fb153ea7411f2f0bc4255e8f0e4b2361"
+  },
+  "bonedrifter": {
+    "status": "generated",
+    "file": "bonedrifter-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-f603c534-b8d0-4f89-825e-41f4c36fdbe5.png",
+    "name": "Bonedrifter",
+    "group": "Eldritch",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "e030a6c59fcefda98e6bd15f1066bfc92fb389799e23e51a5740e05d0970a7aa"
+  },
+  "chaosling": {
+    "status": "generated",
+    "file": "chaosling-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-50cf731f-3ecf-4a48-964d-07acfc6f86d6.png",
+    "name": "Chaosling",
+    "group": "Eldritch",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c803b9e1abf9a7b87249b9aada7b29e26fd4a71e8a44e5a8a4a0d566f4dfe775"
+  },
+  "forgespawn": {
+    "status": "generated",
+    "file": "forgespawn-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-a52ff2cf-56e2-41ad-b192-be38350630b9.png",
+    "name": "Forgespawn",
+    "group": "Mechanical",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "b1d0752ab4d09caf11f7f0a322ab616b845a4cab5569baf139d36c3512dc3e34"
+  },
+  "cinderplate": {
+    "status": "generated",
+    "file": "cinderplate-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-931ff367-902e-4184-b294-26259be966aa.png",
+    "name": "Cinderplate",
+    "group": "Mechanical",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c39033ccc8032ff93e2a6b80d94a285564a406829bcd4418cff3b32b1a70c2cd"
+  },
+  "ironveil": {
+    "status": "generated",
+    "file": "ironveil-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-5d8ca780-af8b-42ab-a246-b88a8b376431.png",
+    "name": "Ironveil",
+    "group": "Mechanical",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "87d7213c296992fcd158d297b8d464cf04d39aa3cdc9334e9f27c5a281d7cbe9"
+  },
+  "wirewraith": {
+    "status": "generated",
+    "file": "wirewraith-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-d0f48f9f-c78a-46fa-9b4f-bf29050bc411.png",
+    "name": "Wirewraith",
+    "group": "Mechanical",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "51b65db320257a0d07bdd8a84038f834c59fd7def6b84c4f06fe5efc92cb48c7"
+  },
+  "hexgear": {
+    "status": "generated",
+    "file": "hexgear-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-36c862ce-3fcf-42e9-8b20-c7f3145c33a5.png",
+    "name": "Hexgear",
+    "group": "Mechanical",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "03d1a9971ea64bbe6d0d47284e49a0da9b219d94c11b44f07ee1929d40b447b5"
+  },
+  "hollowsong": {
+    "status": "generated",
+    "file": "hollowsong-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-ff5f8ae2-cf58-49f7-b090-9d65753d0409.png",
+    "name": "Hollowsong",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "605a0f7dfa95f84cd6a5c6d8998f3c5da2b0b60612f12ec6e188a8a0da1ee34c"
+  },
+  "thornweft": {
+    "status": "generated",
+    "file": "thornweft-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-b76892e0-be3c-420d-b354-b469d2933119.png",
+    "name": "Thornweft",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "5b29e465983476aed0489dbf376d2622c9a44884c2cb0032f5ce79cb970ce315"
+  },
+  "veilborn": {
+    "status": "generated",
+    "file": "veilborn-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-b103fb47-3a82-444e-a43c-e63f944d1598.png",
+    "name": "Veilborn",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "daaf2c863750c4ffa01893c115a17ae0ea1bbc25da3eb17b9ff9aabcb61f2ba7"
+  },
+  "ironfast": {
+    "status": "generated",
+    "file": "ironfast-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-ea707bd3-be73-45cd-b7ae-254c3a482a91.png",
+    "name": "Ironfast",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "75565934db55f4edc7973c05c30fb2bc311877f7d2be0982adc81602abb2a316"
+  },
+  "coreborn": {
+    "status": "generated",
+    "file": "coreborn-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-c66d5879-0e0b-41ac-bc55-c6c40c0efba4.png",
+    "name": "Coreborn",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "4053434bae3b8abd2ad673a2589f53804cb45fd91e969d8f585a4d4a0cc0c21f"
+  },
+  "ashcrown": {
+    "status": "generated",
+    "file": "ashcrown-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-f92b3808-2677-4bf3-9faf-a2d94faa5a65.png",
+    "name": "Ashcrown",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "79e2858b35c007237b3f50ef25c7f4ea8ad254d86803f7b7adee4fcc674c26d8"
+  },
+  "warpbred": {
+    "status": "generated",
+    "file": "warpbred-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-827ff425-d710-4179-bd57-7359037ca44c.png",
+    "name": "Warpbred",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "74db3a031303bb8fd0056397845fbab0c49c45492c30a90a0750b8cead8ee09d"
+  },
+  "splitblood": {
+    "status": "generated",
+    "file": "splitblood-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-09b4b20a-7a3b-4d3d-ac44-2647a4ca8c73.png",
+    "name": "Splitblood",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "2e5a7fc7036808f357dc29868f2de27b42a3968356a92310cd5c1ab1d2b85a73"
+  },
+  "duskweft": {
+    "status": "generated",
+    "file": "duskweft-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-36812b1c-a2c7-4b0f-b02b-592303a62819.png",
+    "name": "Duskweft",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "07bebab759d8f5599916ab68f32dbdeb7f07886d9617f537947f8117a40abdcc"
+  },
+  "glitchkin": {
+    "status": "generated",
+    "file": "glitchkin-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-869b9db6-199c-49dd-b498-bd35d308eee4.png",
+    "name": "Glitchkin",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "5f0910d897a5e609a9fe65d618ff1f8a0da5ed690ccc5fc87861a1d7fb6ef6e8"
+  },
+  "emberpact": {
+    "status": "generated",
+    "file": "emberpact-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-e7bdaf60-8f8d-47fb-af42-c790672c1485.png",
+    "name": "Emberpact",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "3b8c335d78a153f5fef1f88b1951c415a4cc172af9041ca168fe72d85e7f234e"
+  },
+  "fractureline": {
+    "status": "generated",
+    "file": "fractureline-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-745c4ac0-76ca-40ff-829b-6b4bd5f5c242.png",
+    "name": "Fractureline",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "fa6d3d924ef491e455bd719014919ef1b47ad46f6563ae638cd405d0ff9a61c1"
+  },
+  "fallenlight": {
+    "status": "generated",
+    "file": "fallenlight-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-60a505b2-25d5-490f-9170-d0602c16aa0f.png",
+    "name": "Fallenlight",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "7ad909c2c4c872a51028b67d67dcc0916255e2f650e0405db5cfc68b4d9ad23d"
+  },
+  "scaleworn": {
+    "status": "generated",
+    "file": "scaleworn-v1.png",
+    "source": "/home/daripper/.codex/generated_images/01a1bec4-caeb-7460-97cb-ce39c07cae00/exec-caae1a25-f9c2-4696-8a9a-8b769a6af0b6.png",
+    "name": "Scaleworn",
+    "group": "Humanoid",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "50699140cd2c322f402836f7f0dfc62462a8ee43711b803a696da691adad5fc4"
+  },
+  "ashenborn": {
+    "name": "Ashenborn",
+    "group": "Humanoid",
+    "status": "generated",
+    "file": "ashenborn-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "d1ef64cf6f8f635025428ba2d8373f09f733b1d11f5caaadeae0dcb10b0b4b22"
+  },
+  "bloodweaver": {
+    "name": "Bloodweaver",
+    "group": "Eldritch",
+    "status": "generated",
+    "file": "bloodweaver-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "780aa7ee7986738e1fa45a4c21eb1f925b64d9d815a43c9326c32fa261f45c24"
+  }
+}
