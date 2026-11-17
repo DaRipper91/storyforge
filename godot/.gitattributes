@@ -1,0 +1,7 @@
+
+
+# Codex Game Studios line endings
+.codex/**/*.sh text eol=lf
+.codex/**/*.py text eol=lf
+.codex/**/*.awk text eol=lf
+.agents/skills/**/*.md text eol=lf
