@@ -50,7 +50,7 @@ label_mat.diffuse_color = (0.9, 0.88, 0.79, 1)
 label_mat.use_nodes = True
 label_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.9, 0.88, 0.79, 1)
 
-columns, spacing = 5, 3.45
+columns, spacing = 2, 3.45
 rows = math.ceil(len(FILES) / columns)
 gap_z = 3.0
 sc.render.resolution_x = 2100
@@ -86,7 +86,7 @@ for index, path in enumerate(FILES):
     label_data.align_x = "CENTER"
     label = bpy.data.objects.new(path.stem + " label", label_data)
     sc.collection.objects.link(label)
-    label.location = (gx, -1.35, gz - 1.18)
+    label.location = (gx, -1.35, gz - 0.24)
     label.rotation_euler.x = math.radians(90)
     label.data.materials.append(label_mat)
 
