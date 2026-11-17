@@ -57,6 +57,11 @@ const PREVIEW_MARGIN := 1.22
 const PREVIEW_PITCH_DEG := 9.0
 const PREVIEW_TURN_SPEED := 0.55   # rad/s turntable
 
+## Preview framing: the whole body plus this much slack, seen from a slight downward angle.
+const PREVIEW_MARGIN := 1.22
+const PREVIEW_PITCH_DEG := 9.0
+const PREVIEW_TURN_SPEED := 0.55   # rad/s turntable
+
 var catalog:      Dictionary = {}
 var current_step: int        = 0
 var slot_index:   int        = 0
