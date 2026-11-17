@@ -7,6 +7,8 @@ extends SceneTree
 ##
 ## --zoom=N sends |N| mouse-wheel steps (negative = zoom in, positive = out) through the same
 ## input path the wheel and the touch layer's pinch use, so it also proves zoom actually works.
+## --cam=X,Z re-aims the camera at that world point after the zoom (dev: look at a prop or a building).
+## --pitch=DEG sets the orbit pitch (default -45; -15 shows the horizon/sky).
 ## Prints the Camera3D size and the on-screen height of the player's mini so scale is measurable.
 
 const ABILITIES := {"STR": 8, "DEX": 15, "CON": 14, "INT": 10, "WIS": 12, "CHA": 13}
@@ -67,6 +69,17 @@ func _run() -> void:
 	for _i in 12:
 		await process_frame
 
+	var pitch_arg := _arg("pitch", "")
+	if pitch_arg != "":
+		tabletop._cam_pitch = float(pitch_arg)
+		tabletop._update_camera()
+	var cam_arg := _arg("cam", "")
+	if cam_arg != "":
+		var xz := cam_arg.split(",")
+		tabletop._cam_target = Vector3(float(xz[0]), 0.0, float(xz[1]))
+		tabletop._update_camera()
+		for _i in 6:
+			await process_frame
 	var cam: Camera3D = tabletop.camera
 	var info := "SHOT camera size=%.2f projection=%d" % [cam.size, cam.projection]
 	for k in tabletop._miniatures:

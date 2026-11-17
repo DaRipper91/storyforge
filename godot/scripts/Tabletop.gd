@@ -28,8 +28,10 @@ var _mat_difficult: StandardMaterial3D = null
 var _world_env: WorldEnvironment  = null
 var _env:       Environment       = null
 var _key_light: DirectionalLight3D = null
+var _sky: Sky = null
 
 # Per-room atmosphere (fog color, density, ambient, key light)
+const _HUB_ATMOSPHERE: Dictionary = {"fog": Color(0.10, 0.08, 0.09), "fog_d": 0.011, "ambient": Color(0.24, 0.26, 0.38), "key": Color(1.00, 0.86, 0.72), "key_e": 0.8, "hub": true}
 const ROOM_ATMOSPHERE: Dictionary = {
 	"tavern_01":        {"fog": Color(0.10, 0.07, 0.03), "fog_d": 0.020, "ambient": Color(0.15, 0.10, 0.05), "key": Color(1.00, 0.78, 0.50), "key_e": 1.4},
 	"cellar_depths":    {"fog": Color(0.02, 0.02, 0.05), "fog_d": 0.060, "ambient": Color(0.04, 0.04, 0.08), "key": Color(0.50, 0.60, 1.00), "key_e": 0.6},
@@ -37,6 +39,7 @@ const ROOM_ATMOSPHERE: Dictionary = {
 	"ancient_ruins":    {"fog": Color(0.04, 0.03, 0.06), "fog_d": 0.050, "ambient": Color(0.06, 0.05, 0.08), "key": Color(0.70, 0.65, 1.00), "key_e": 0.85},
 	"market_square":    {"fog": Color(0.08, 0.07, 0.06), "fog_d": 0.015, "ambient": Color(0.12, 0.11, 0.10), "key": Color(1.00, 0.95, 0.85), "key_e": 1.3},
 	"nightside_square": {"fog": Color(0.02, 0.02, 0.04), "fog_d": 0.055, "ambient": Color(0.05, 0.05, 0.10), "key": Color(0.60, 0.65, 1.00), "key_e": 0.7},
+	"central_hub":      _HUB_ATMOSPHERE,
 }
 const _ATMO_DEFAULT: Dictionary = {"fog": Color(0.04, 0.04, 0.06), "fog_d": 0.040, "ambient": Color(0.08, 0.09, 0.12), "key": Color(1.00, 0.88, 0.70), "key_e": 1.1}
 
@@ -77,6 +80,10 @@ const CAM_DISTANCE_MIN      := 3.5    # ortho size ~5
 const CAM_DISTANCE_MAX      := 21.0   # ortho size ~30
 var _cam_distance: float = CAM_DISTANCE_DEFAULT
 var _cam_target:   Vector3 = Vector3.ZERO
+# Initial framing: a new room puts the camera between the party leader and the room centre, but never
+# more than this many metres from the leader, so the characters always start inside the view.
+const CAM_FRAME_MAX_OFFSET := 5.0
+var _cam_framed: bool = false
 var _is_orbiting:  bool = false
 var _last_mouse:   Vector2 = Vector2.ZERO
 
@@ -211,11 +218,20 @@ func _setup_ui():
 	_ui_layer = CanvasLayer.new()
 	add_child(_ui_layer)
 
-	# Room Name (top-center)
+	# Area title + clock: ONE top-centre column so they can never overprint each other. The container
+	# ignores the mouse so it never eats taps meant for the world or the touch layer.
 	var margin = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui_layer.add_child(margin)
+
+	var title_stack := VBoxContainer.new()
+	title_stack.name = "TitleStack"
+	title_stack.alignment = BoxContainer.ALIGNMENT_BEGIN
+	title_stack.add_theme_constant_override("separation", 2)
+	title_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(title_stack)
 
 	_room_label = Label.new()
 	_room_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -223,14 +239,19 @@ func _setup_ui():
 	_room_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	_room_label.add_theme_constant_override("shadow_offset_x", 2)
 	_room_label.add_theme_constant_override("shadow_offset_y", 2)
-	margin.add_child(_room_label)
+	_room_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.03, 0.9))
+	_room_label.add_theme_constant_override("outline_size", 6)
+	_room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_stack.add_child(_room_label)
 
 	_time_label = Label.new()
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_time_label.add_theme_font_size_override("font_size", 20)
 	_time_label.add_theme_color_override("font_color", Color(0.9, 0.8, 0.5))
-	_time_label.position.y = 40
-	margin.add_child(_time_label)
+	_time_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.03, 0.9))
+	_time_label.add_theme_constant_override("outline_size", 5)
+	_time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_stack.add_child(_time_label)
 
 	# Connect to TimeManager
 	TimeManager.time_changed.connect(_on_time_changed)
@@ -243,7 +264,8 @@ func _on_time_changed(day: int, hour: int, minute: int):
 	# Update sun position/color if in a persistent level
 	if _key_light:
 		var sun_rotation = (float(hour) + float(minute)/60.0) / 24.0 * 360.0 - 90.0
-		_key_light.rotation_degrees.x = -sun_rotation
+		# keep the key light at a readable elevation (a dawn sun at ~0 deg flattens every material)
+		_key_light.rotation_degrees.x = -clampf(sun_rotation, 42.0, 80.0)
 
 func _on_period_changed(is_day: bool):
 	if not _key_light or not get_viewport().world_3d:
@@ -543,51 +565,9 @@ func _toggle_world_map() -> void:
 
 
 func _build_materials():
-	# Stone-block wall: hash-varied tiles with grout lines
-	var wall_sm := ShaderMaterial.new()
-	wall_sm.shader = Shader.new()
-	wall_sm.shader.code = """
-shader_type spatial;
-void fragment() {
-	vec2 uv = UV * 2.5;
-	vec2 tile = floor(uv);
-	vec2 frc  = fract(uv);
-	float n   = fract(sin(dot(tile, vec2(127.1, 311.7))) * 43758.5453);
-	float grout = step(0.93, max(frc.x, frc.y));
-	vec3 base = vec3(0.27, 0.24, 0.21) * (0.78 + n * 0.44);
-	ALBEDO    = mix(base, vec3(0.11, 0.10, 0.09), grout);
-	ROUGHNESS = 0.93 - n * 0.08;
-	METALLIC  = 0.0;
-	float ex  = (frc.x - 0.5) * grout * 0.5;
-	float ey  = (frc.y - 0.5) * grout * 0.5;
-	NORMAL_MAP       = normalize(vec3(ex, ey, 1.0));
-	NORMAL_MAP_DEPTH = 1.1;
-}
-"""
-	_mat_wall = wall_sm
-
-	# Stone-flag floor: larger slabs with grout and wear variation
-	var floor_sm := ShaderMaterial.new()
-	floor_sm.shader = Shader.new()
-	floor_sm.shader.code = """
-shader_type spatial;
-void fragment() {
-	vec2 uv   = UV * 3.0;
-	vec2 tile = floor(uv);
-	vec2 frc  = fract(uv);
-	float n   = fract(sin(dot(tile, vec2(311.7, 127.1))) * 43758.5453);
-	float grout = step(0.94, max(frc.x, frc.y));
-	vec3 base = vec3(0.21, 0.19, 0.17) * (0.80 + n * 0.40);
-	ALBEDO    = mix(base, vec3(0.09, 0.08, 0.07), grout);
-	ROUGHNESS = 0.88 - n * 0.10;
-	METALLIC  = 0.0;
-	float ex  = (frc.x - 0.5) * grout * 0.35;
-	float ey  = (frc.y - 0.5) * grout * 0.35;
-	NORMAL_MAP       = normalize(vec3(ex, ey, 1.0));
-	NORMAL_MAP_DEPTH = 0.85;
-}
-"""
-	_mat_floor = floor_sm
+	# Room wall / floor: baked PBR stone (albedo + normal, world-triplanar so every cell tiles).
+	_mat_wall = HubBuilder.material("wall", 0.8, Color(0.95, 0.95, 1.0), 0.9)
+	_mat_floor = HubBuilder.material("flags", 0.7, Color(0.8, 0.8, 0.85), 0.85)
 
 	_mat_door = StandardMaterial3D.new()
 	_mat_door.albedo_color = Color(0.35, 0.25, 0.15)
@@ -818,6 +798,7 @@ func _rebuild_room(state: Dictionary):
 	if room_id == _current_room_id:
 		return
 	_current_room_id = room_id
+	_cam_framed = false
 
 	# Clear previous geometry
 	for child in _dungeon_root.get_children():
@@ -839,6 +820,9 @@ func _rebuild_room(state: Dictionary):
 		
 		_set_room_atmosphere(room_id)
 		if _dungeon_root:
+			# The hub has collision shapes for ground and props; baking from those avoids reading the
+			# visual meshes back from the GPU at runtime.
+			_dungeon_root.navigation_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 			_dungeon_root.bake_navigation_mesh()
 		return
 
@@ -848,6 +832,7 @@ func _rebuild_room(state: Dictionary):
 		return
 
 	ground_mesh.visible = false
+	_dungeon_root.navigation_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_MESH_INSTANCES
 
 	var room: Dictionary = rooms[room_id]
 	var w: int = room.get("width", 10)
@@ -1026,8 +1011,32 @@ func _on_state_updated(new_state: Dictionary):
 		else:
 			spawn_miniature(cid, Vector2(pos.x, pos.y), race_id, char_name)
 
+	if not _cam_framed and not _miniatures.is_empty():
+		_frame_party()
+
 	_update_enemy_tokens(new_state)
 	_update_npc_tokens(new_state)
+
+
+## Puts the camera between the party leader and the room centre (clamped to CAM_FRAME_MAX_OFFSET from
+## the leader) once per room. Without this the camera stayed on the world origin until a mini was
+## selected, and a leader spawning at the room edge was drawn off-screen.
+func _frame_party() -> void:
+	var leader: Node3D = _miniatures.values()[0]
+	var centre := Vector3((_room_width - 1) * CELL_SIZE * 0.5, 0.0, (_room_height - 1) * CELL_SIZE * 0.5)
+	var off := centre - leader.position
+	off.y = 0.0
+	# Never push the leader out of the frame on a narrow window: stay within 60% of the visible half extent.
+	var limit := CAM_FRAME_MAX_OFFSET
+	var vp := get_viewport().get_visible_rect().size
+	if vp.y > 0.0 and camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		var half_w := camera.size * 0.5 * (vp.x / vp.y)
+		var half_d := camera.size * 0.5 / maxf(0.2, sin(deg_to_rad(-_cam_pitch)))
+		limit = minf(limit, 0.6 * minf(half_w, half_d))
+	_cam_target = leader.position + off.limit_length(limit)
+	_cam_target.y = 0.0
+	_cam_framed = true
+	_update_camera()
 
 
 func _update_enemy_tokens(state: Dictionary) -> void:
@@ -1740,7 +1749,18 @@ func _setup_environment() -> void:
 		camera.add_child(host)
 	_env = Environment.new()
 	_env.background_mode        = Environment.BG_COLOR
-	_env.background_color       = Color(0.02, 0.02, 0.03)
+	_env.background_color       = Color(0.05, 0.04, 0.045)
+	# Dusk sky/horizon gradient for open-air rooms (visible when the orbit pitch nears the horizon)
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.05, 0.06, 0.13)
+	sky_mat.sky_horizon_color = Color(0.36, 0.23, 0.18)
+	sky_mat.ground_horizon_color = Color(0.20, 0.15, 0.13)
+	sky_mat.ground_bottom_color = Color(0.05, 0.04, 0.04)
+	sky_mat.sky_curve = 0.18
+	_sky = Sky.new()
+	_sky.sky_material = sky_mat
+	_sky.radiance_size = Sky.RADIANCE_SIZE_32
+	_env.sky = _sky
 	_env.ambient_light_source   = Environment.AMBIENT_SOURCE_COLOR
 	_env.ambient_light_color    = Color(0.08, 0.09, 0.12)
 	_env.ambient_light_energy   = 0.8
@@ -1753,16 +1773,13 @@ func _setup_environment() -> void:
 
 	# Bloom — only emissive surfaces glow; threshold kept high to avoid blowout
 	_env.glow_enabled           = true
-	_env.glow_intensity         = 0.45
-	_env.glow_bloom             = 0.05
-	_env.glow_hdr_threshold     = 1.0
+	_env.glow_intensity         = 0.35
+	_env.glow_bloom             = 0.04
+	_env.glow_hdr_threshold     = 1.3
 	_env.glow_hdr_scale         = 2.0
 
-	# SSAO — adds depth to wall/floor crevices
-	_env.ssao_enabled           = true
-	_env.ssao_radius            = 1.0
-	_env.ssao_intensity         = 1.8
-	_env.ssao_power             = 1.5
+	# No SSAO / DoF / volumetric fog: they are Forward+ only or too costly for the Android Mobile
+	# renderer. Contact depth comes from the baked normal maps and the torch point lights instead.
 
 	# Filmic tone mapping — prevents over-bright washed-out look
 	_env.tonemap_mode           = Environment.TONE_MAPPER_FILMIC
@@ -1780,6 +1797,11 @@ func _setup_environment() -> void:
 	_key_light.light_color      = Color(1.0, 0.88, 0.70)
 	_key_light.light_energy     = 1.1
 	_key_light.shadow_enabled   = true
+	# One shadow-casting light only (mobile budget): 2 cascades over a short distance.
+	_key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_key_light.directional_shadow_max_distance = 45.0
+	_key_light.shadow_bias = 0.06
+	_key_light.shadow_normal_bias = 1.6
 	add_child(_key_light)
 
 	# Fill light — cool bounce from below-back, no shadow
@@ -1796,6 +1818,16 @@ func _set_room_atmosphere(room_id: String) -> void:
 	if not _env or not _key_light:
 		return
 	var atmo: Dictionary = ROOM_ATMOSPHERE.get(room_id, _ATMO_DEFAULT)
+	var open_air: bool = atmo.get("hub", false)
+	# The hub brings its own torch/fountain light and sky; the tabletop lantern + fill omni would only
+	# wash it out (and push the per-object omni count over the mobile limit of 8).
+	table_lantern.visible = not open_air
+	var fill_omni := get_node_or_null("FillLight")
+	if fill_omni is OmniLight3D:
+		fill_omni.visible = not open_air
+	_env.background_mode = Environment.BG_SKY if open_air else Environment.BG_COLOR
+	_env.background_color = (atmo["fog"] as Color).darkened(0.3)
+	_env.fog_sky_affect = 0.3 if open_air else 1.0
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_env,       "fog_light_color",    atmo["fog"],     1.5)
 	tw.tween_property(_env,       "fog_density",        atmo["fog_d"],   1.5)
@@ -1811,77 +1843,53 @@ func _build_void_floor(w: int, h: int) -> void:
 	var cz := (h - 1) * CELL_SIZE * 0.5
 	var size: float = float(maxi(w, h)) * CELL_SIZE * 6.0
 
-	# Large dark cavern floor extending beyond room bounds
-	var void_sm := ShaderMaterial.new()
-	void_sm.shader = Shader.new()
-	void_sm.shader.code = """
-shader_type spatial;
-void fragment() {
-	vec2 uv   = UV * 10.0;
-	vec2 tile = floor(uv);
-	float n   = fract(sin(dot(tile, vec2(127.1, 311.7))) * 43758.5453);
-	ALBEDO    = vec3(0.06, 0.055, 0.05) * (0.65 + n * 0.35);
-	ROUGHNESS = 0.96;
-	METALLIC  = 0.0;
-}
-"""
+	# Large dark ground extending beyond the room bounds (baked rock PBR, one shared material).
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size, size)
 	var void_inst := MeshInstance3D.new()
 	void_inst.mesh = plane
-	void_inst.material_override = void_sm
+	void_inst.material_override = HubBuilder.material("rock", size / 3.0, Color(0.45, 0.42, 0.40), 0.95, false)
+	void_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	void_inst.position = Vector3(cx, -0.14, cz)
 	_dungeon_root.add_child(void_inst)
 
-	# Scatter cave boulders and rubble around the perimeter
+	# Scatter boulders and rubble around the perimeter: ONE MultiMesh with the shared lumpy rock mesh
+	# instead of 45 box MeshInstances with 45 materials.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(w * 1000 + h)
 	var min_d: float = float(maxi(w, h)) * 0.55 * CELL_SIZE
 	var max_d: float = float(maxi(w, h)) * 1.8 * CELL_SIZE
 
+	var rock_xf: Array = []
+	var rock_col: Array = []
 	for _i in range(45):
 		var angle := rng.randf() * TAU
 		var dist  := rng.randf_range(min_d, max_d)
-		var rx := cx + cos(angle) * dist
-		var rz2 := cz + sin(angle) * dist
-		var rh   := rng.randf_range(0.2, 2.4)
-		var rw2  := rng.randf_range(0.3, 1.6)
-		var rd   := rng.randf_range(0.3, 1.6)
-		var rock_mesh := BoxMesh.new()
-		rock_mesh.size = Vector3(rw2, rh, rd)
-		var sv := rng.randf_range(0.07, 0.19)
-		var rock_mat := StandardMaterial3D.new()
-		rock_mat.albedo_color = Color(sv, sv * 0.94, sv * 0.86)
-		rock_mat.roughness    = rng.randf_range(0.85, 0.97)
-		var rock_inst := MeshInstance3D.new()
-		rock_inst.mesh = rock_mesh
-		rock_inst.material_override = rock_mat
-		rock_inst.position = Vector3(rx, rh * 0.5 - 0.13, rz2)
-		rock_inst.rotation_euler.y = rng.randf() * TAU
-		_dungeon_root.add_child(rock_inst)
+		var sc    := rng.randf_range(0.4, 2.0)
+		var basis := Basis.from_euler(Vector3(0, rng.randf() * TAU, 0)).scaled(
+			Vector3(sc * rng.randf_range(0.8, 1.4), sc * rng.randf_range(0.6, 1.4), sc * rng.randf_range(0.8, 1.4)))
+		rock_xf.append(Transform3D(basis, Vector3(cx + cos(angle) * dist, -0.1, cz + sin(angle) * dist)))
+		var v := rng.randf_range(0.55, 1.0)
+		rock_col.append(Color(v, v * 0.97, v * 0.92))
+	HubBuilder.scatter(_dungeon_root, HubBuilder.rock_mesh(5), HubBuilder.material("rock", 0.55, Color(0.8, 0.78, 0.76), 0.92, true, 1.2),
+		rock_xf, rock_col, "BoulderField", true)
 
-	# Stalactites hanging from ceiling
+	# Stalactites hanging from the ceiling: one MultiMesh as well.
+	var stala := CylinderMesh.new()
+	stala.top_radius    = 0.0
+	stala.bottom_radius = 0.12
+	stala.height        = 1.0
+	stala.radial_segments = 6
+	stala.rings = 1
+	var st_xf: Array = []
 	for _j in range(22):
 		var angle := rng.randf() * TAU
 		var dist  := rng.randf_range(min_d * 0.65, max_d)
-		var sx := cx + cos(angle) * dist
-		var sz2 := cz + sin(angle) * dist
-		var sh   := rng.randf_range(0.25, 1.6)
-		var sr   := rng.randf_range(0.05, 0.20)
-		var stala := CylinderMesh.new()
-		stala.top_radius    = 0.0
-		stala.bottom_radius = sr
-		stala.height        = sh
-		stala.radial_segments = 5
-		var sv2 := rng.randf_range(0.10, 0.24)
-		var sm2 := StandardMaterial3D.new()
-		sm2.albedo_color = Color(sv2, sv2 * 0.92, sv2 * 0.84)
-		sm2.roughness    = 0.90
-		var si := MeshInstance3D.new()
-		si.mesh = stala
-		si.material_override = sm2
-		si.position = Vector3(sx, 2.5 - sh * 0.5, sz2)
-		_dungeon_root.add_child(si)
+		var sh    := rng.randf_range(0.25, 1.6)
+		var sr    := rng.randf_range(0.5, 1.6)
+		st_xf.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sr, sh, sr)),
+			Vector3(cx + cos(angle) * dist, 2.5 - sh * 0.5, cz + sin(angle) * dist)))
+	HubBuilder.scatter(_dungeon_root, stala, HubBuilder.material("rock", 0.55, Color(0.7, 0.68, 0.66), 0.9), st_xf, [], "Stalactites", false)
 
 
 # ─── Wall torches ────────────────────────────────────────────────────
