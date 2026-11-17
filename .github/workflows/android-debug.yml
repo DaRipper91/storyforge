@@ -180,6 +180,11 @@ jobs:
           set -euo pipefail
           GD_SCRATCH="$RUNNER_TEMP/gd-run-zoom" bash tools/golden/run_gd_zoom.sh
 
+      - name: "Central Hub world test (spawn framing, PBR, budget)"
+        run: |
+          set -euo pipefail
+          GD_SCRATCH="$RUNNER_TEMP/gd-run-world" bash tools/golden/run_gd_world.sh
+
       - name: GDScript resource-listing test (export-only item loading bug)
         run: |
           set -euo pipefail
