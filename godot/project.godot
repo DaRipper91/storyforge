@@ -47,3 +47,7 @@ enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg", "res://addon
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
+
+[filesystem]
+
+import/blender/enabled=false
