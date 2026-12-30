@@ -91,6 +91,7 @@
       "narrative_log": [{"actor_id": null, "kind": "system", "revision": 0, "text": "first", "timestamp": "2025-12-31T00:00:00+00:00"}, {"actor_id": "beta", "kind": "action", "revision": 1, "text": "second", "timestamp": "2026-01-01T12:00:00+00:00"}],
       "npcs": {},
       "phase": "exploration",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 1,
       "rooms": {
         "back_alley": {
@@ -246,6 +247,7 @@
       "narrative_log": [{"actor_id": null, "kind": "system", "revision": 0, "text": "first", "timestamp": "2025-12-31T00:00:00+00:00"}],
       "npcs": {},
       "phase": "exploration",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 1,
       "rooms": {
         "back_alley": {

@@ -1,0 +1,44 @@
+name: Tests
+
+# Runs the Python test suite (tests/) against the locked dependencies in
+# uv.lock. The other workflows only build and package, so this is the job
+# that tells you whether a dependency bump (Dependabot or uv lock --upgrade)
+# breaks anything.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (Python 3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      # --frozen: install exactly what uv.lock pins, and fail instead of
+      # re-resolving if the lockfile is out of date.
+      - name: Install dependencies
+        run: uv sync --frozen --group dev --python 3.12
+
+      - name: Run tests
+        env:
+          # Dummy key: conftest.py sets one too; the tests never call Gemini.
+          STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
+        run: uv run --frozen pytest -ra
+
+

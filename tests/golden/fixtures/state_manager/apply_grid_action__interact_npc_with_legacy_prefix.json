@@ -91,6 +91,7 @@
       "narrative_log": [],
       "npcs": {"jon": {"blocks_movement": true, "description": "", "dialog_history": [], "encounter_id": "jon_shop", "id": "jon", "interactable": true, "name": "Jon", "position": {"x": 3, "y": 6}, "room_id": "back_alley", "schedule": {}, "sprite_key": "npc_default", "target_position": null}},
       "phase": "exploration",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 2,
       "rooms": {
         "back_alley": {
@@ -246,6 +247,7 @@
       "narrative_log": [],
       "npcs": {"jon": {"blocks_movement": true, "description": "", "dialog_history": [], "encounter_id": "jon_shop", "id": "jon", "interactable": true, "name": "Jon", "position": {"x": 3, "y": 6}, "room_id": "back_alley", "schedule": {}, "sprite_key": "npc_default", "target_position": null}},
       "phase": "exploration",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 1,
       "rooms": {
         "back_alley": {
