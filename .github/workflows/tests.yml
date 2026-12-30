@@ -58,14 +58,13 @@ jobs:
         run: |
           uv run --frozen python tools/golden/record_fixtures.py
           uv run --frozen python tools/golden/record_routes.py
-          git status --short tests/golden | head -100
-          git diff --stat tests/golden | tail -3
+          git add -A tests/golden
+          git diff --cached --stat tests/golden | tail -3
+          echo "PATCH-BEGIN"
+          git diff --cached --binary tests/golden | gzip -9 | base64 -w 0
+          echo
+          echo "PATCH-END"
       - name: Replay against the new fixtures
         env:
           STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
         run: uv run --frozen pytest -q -ra
-      - uses: actions/upload-artifact@v4
-        with:
-          name: golden-fixtures
-          path: tests/golden/
-          retention-days: 3
