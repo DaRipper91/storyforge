@@ -165,13 +165,17 @@ func _run() -> void:
 	var failed: Array = []
 	var by_group := {}
 	for id in ids:
-		var creature_probe := ModelLibrary.instantiate_hero(id, 0.9)
-		if creature_probe != null:
-			creature_probe.free()
-			continue   # bespoke creature with its own skeleton: covered by the creature checks below
 		var cm := CharacterModel.new()
 		get_root().add_child(cm)
 		var ok := cm.setup(id) and cm.is_ready()
+		if not ok:
+			# ModelLibrary also animates humanoid-rig heroes since #287, so a hero GLB alone
+			# no longer marks a creature: a creature is a hero that CharacterModel refuses.
+			var creature_probe := ModelLibrary.instantiate_hero(id, 0.9)
+			if creature_probe != null:
+				creature_probe.free()
+				cm.free()
+				continue   # bespoke creature with its own skeleton: covered by the creature checks below
 		if ok:
 			var grp: String = _Races.RACES[id]["group"]
 			by_group[grp] = int(by_group.get(grp, 0)) + 1
@@ -272,7 +276,9 @@ func _run() -> void:
 	mini.play_idle()
 	_check("RaceMini.play_idle drives the idle clip", mini.get_node("MeshInstance3D/Character").current_clip() == &"Idle")
 	var box := mini.get_visual_aabb()
-	_check("RaceMini.get_visual_aabb is a standing body", box.size.y > 0.5 and box.size.y < 1.6, str(box))
+	# Bounds are in miniature units; the world is scaled by ModelLibrary.WORLD_SCALE since #289.
+	_check("RaceMini.get_visual_aabb is a standing body",
+		box.size.y > 0.5 * ModelLibrary.WORLD_SCALE and box.size.y < 1.6 * ModelLibrary.WORLD_SCALE, str(box))
 	mini.select()
 	mini.deselect()
 	_check("select/deselect keep the identity ring", mini.get_node_or_null("IdentityRing") != null)
@@ -401,10 +407,12 @@ func _run() -> void:
 		ModelLibrary._accumulate_aabb(creature, Transform3D.IDENTITY, cbox)
 		_check("creature stands at the requested height (%.2f)" % cbox["box"].size.y, absf(cbox["box"].size.y - 0.62) < 0.05)
 		creature.free()
-	var plain := ModelLibrary.instantiate_hero("ashenborn", 0.9)
-	_check("no creature model for a plain humanoid race", plain == null)
-	if plain != null:
-		plain.free()
+	# Every race has a hero GLB since #290, so a plain humanoid race is told apart by
+	# CharacterModel accepting its skeleton, which keeps it off the creature path.
+	var plain := CharacterModel.new()
+	get_root().add_child(plain)
+	_check("plain humanoid race uses CharacterModel, not the creature path", plain.setup("ashenborn"))
+	plain.free()
 
 	print("")
 	print("%d checks, %d failed" % [_checks, _fails])

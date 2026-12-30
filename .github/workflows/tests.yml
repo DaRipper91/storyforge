@@ -42,3 +42,35 @@ jobs:
         run: uv run --frozen pytest -ra
 
 
+
+  # TEMPORARY (removed before review): GDScript character test + debug script.
+  godot-character-diag:
+    name: Godot character test (temporary)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_TAG: "4.6.2-stable"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot (SHA512 verified)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_TAG}"
+          editor="Godot_v${GODOT_TAG}_linux.x86_64.zip"
+          curl -fsSL --retry 3 -O "$base/SHA512-SUMS.txt"
+          curl -fsSL --retry 3 -O "$base/$editor"
+          grep -E "  ${editor}\$" SHA512-SUMS.txt | sha512sum -c
+          unzip -q "$editor"
+          mv "Godot_v${GODOT_TAG}_linux.x86_64" godot
+          echo "GODOT_BIN=$RUNNER_TEMP/godot" >> "$GITHUB_ENV"
+      - name: Debug one-shot
+        shell: bash {0}
+        run: |
+          S="$RUNNER_TEMP/dbg"; rm -rf "$S"; mkdir -p "$S"
+          rsync -a --exclude='.godot' godot/ "$S/"
+          cd "$S"
+          "$GODOT_BIN" --headless --path . --import >/dev/null 2>&1
+          timeout 120 "$GODOT_BIN" --headless --path . -s res://tests/debug/oneshot_debug.gd 2>&1 | grep -vE 'PhantomCamera|pcam_added|noise_3d|^\s+at: |GDScript backtrace|^\s+\[[0-9]' | tail -30
+      - name: Character test
+        run: GD_SCRATCH="$RUNNER_TEMP/gd-run-character" bash tools/golden/run_gd_character.sh 2>&1 | grep -E 'FAIL|checks,|RESULT'
