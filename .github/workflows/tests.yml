@@ -42,3 +42,49 @@ jobs:
         run: uv run --frozen pytest -ra
 
 
+
+  # TEMPORARY (removed before review): diagnose why the headless Godot import
+  # leaves item icons unimported in the Android Debug APK workflow.
+  godot-import-diag:
+    name: Godot import diagnostics (temporary)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_TAG: "4.6.2-stable"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot (SHA512 verified)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_TAG}"
+          editor="Godot_v${GODOT_TAG}_linux.x86_64.zip"
+          curl -fsSL --retry 3 -O "$base/SHA512-SUMS.txt"
+          curl -fsSL --retry 3 -O "$base/$editor"
+          grep -E "  ${editor}\$" SHA512-SUMS.txt | sha512sum -c
+          unzip -q "$editor"
+          mv "Godot_v${GODOT_TAG}_linux.x86_64" godot
+          echo "GODOT_BIN=$RUNNER_TEMP/godot" >> "$GITHUB_ENV"
+          cat /etc/os-release | head -3; echo "ImageVersion=${ImageVersion:-?}"
+      - name: Import with output
+        run: |
+          set -u
+          S="$RUNNER_TEMP/scratch"; rm -rf "$S"; mkdir -p "$S"
+          rsync -a --exclude='.godot' godot/ "$S/"
+          cd "$S"
+          start=$(date +%s)
+          timeout 900 "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import1.log" 2>&1; echo "import exit=$? secs=$(( $(date +%s) - start ))"
+          echo "lines=$(wc -l < "$RUNNER_TEMP/import1.log")"
+          grep -nE 'ERROR|SCRIPT ERROR|Parse Error|Crash|signal|Abort|core dumped|Segmentation' "$RUNNER_TEMP/import1.log" | grep -v 'invalid UID' | head -60
+          tail -25 "$RUNNER_TEMP/import1.log"
+          echo "--- png total: $(find assets -name '*.png' | wc -l), .import: $(find assets -name '*.png.import' | wc -l), ctex: $(ls .godot/imported/*.ctex 2>/dev/null | wc -l)"
+          ls -la assets/items/images/ | head -20
+          for f in I_GoldCoin P_Red03 A_Armour02; do echo "== $f"; cat assets/items/images/$f.png.import 2>&1 | head -12; ls .godot/imported/ | grep "$f" ; done
+      - name: Second import pass
+        run: |
+          cd "$RUNNER_TEMP/scratch"
+          start=$(date +%s)
+          timeout 900 "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import2.log" 2>&1; echo "import2 exit=$? secs=$(( $(date +%s) - start ))"
+          tail -10 "$RUNNER_TEMP/import2.log"
+          echo "--- .import: $(find assets -name '*.png.import' | wc -l), ctex: $(ls .godot/imported/*.ctex 2>/dev/null | wc -l)"
+          for f in I_GoldCoin P_Red03; do ls .godot/imported/ | grep "$f" || echo "$f not imported"; done
