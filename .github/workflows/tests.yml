@@ -41,9 +41,31 @@ jobs:
           STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
         run: uv run --frozen pytest -ra
 
-  # TEMPORARY (removed before review): checks Dependabot PR #279, which bumps
-  # anyio in standalone/uv.lock. Runs the same tests against the standalone
-  # package with main's lockfile and with the PR's lockfile.
+  # TEMPORARY (removed before review): dependency checks for the Dependabot PRs.
+  # pre-bump: runs the same suite with uv.lock from before commit fa7b6c61
+  # (Nov 9 bump of pyjwt, urllib3, pyasn1, oauthlib), to show which failures
+  # exist with or without those bumps.
+  root-prebump-check:
+    name: root tests (uv.lock before Nov 9 bump)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - name: Use pre-bump uv.lock
+        run: |
+          git checkout cd72ed1f3c2d585e212bba8f6a8213b0a5002400 -- uv.lock
+          grep -A1 -E '^name = "(oauthlib|pyjwt|urllib3|pyasn1)"' uv.lock
+      - run: uv sync --frozen --group dev --python 3.12
+      - name: Run tests (informational)
+        env:
+          STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
+        run: uv run --frozen pytest -q -ra -p no:cacheprovider 2>&1 | tail -5 || true
+
+  # Dependabot PR #279 bumps anyio in standalone/uv.lock. The tests/ suite
+  # targets src/, not standalone/, so boot the standalone server and hit it.
   standalone-anyio-check:
     name: standalone (${{ matrix.lock }})
     runs-on: ubuntu-24.04
@@ -62,17 +84,19 @@ jobs:
         run: |
           git fetch origin pull/279/head
           git checkout FETCH_HEAD -- standalone/uv.lock
-          grep -A1 '^name = "anyio"' standalone/uv.lock
       - name: Install standalone
         working-directory: standalone
-        run: uv sync --frozen --group dev --python 3.14
-      - name: Import app
+        run: |
+          uv sync --frozen --group dev --python 3.14
+          uv pip list --python .venv | grep -iE '^(anyio|starlette|fastapi|httpx|uvicorn) '
+      - name: Boot server and hit it
         working-directory: standalone
         env:
           STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
-        run: uv run --frozen python -c "import anyio, storyforge.main; print('anyio', anyio.__version__ if hasattr(anyio, '__version__') else 'ok')"
-      - name: Run tests against standalone (informational)
-        working-directory: standalone
-        env:
-          STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
-        run: uv run --frozen pytest ../tests -ra -p no:cacheprovider --rootdir .. || true
+        run: |
+          uv run --frozen uvicorn storyforge.main:app --host 127.0.0.1 --port 8765 > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/openapi.json > /dev/null && break; sleep 1; done
+          curl -sf -o /dev/null -w 'openapi %{http_code}\n' http://127.0.0.1:8765/openapi.json
+          curl -s -o /dev/null -w 'lobby catalog %{http_code}\n' http://127.0.0.1:8765/api/lobby/catalog
+          curl -s -o /dev/null -w 'state %{http_code}\n' http://127.0.0.1:8765/api/state
+          kill %1; sleep 1; cat server.log
