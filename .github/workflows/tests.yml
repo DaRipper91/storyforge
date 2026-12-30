@@ -40,3 +40,39 @@ jobs:
           # Dummy key: conftest.py sets one too; the tests never call Gemini.
           STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
         run: uv run --frozen pytest -ra
+
+  # TEMPORARY (removed before review): checks Dependabot PR #279, which bumps
+  # anyio in standalone/uv.lock. Runs the same tests against the standalone
+  # package with main's lockfile and with the PR's lockfile.
+  standalone-anyio-check:
+    name: standalone (${{ matrix.lock }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lock: [ main, pr279 ]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - name: Use PR 279's standalone/uv.lock
+        if: matrix.lock == 'pr279'
+        run: |
+          git fetch origin pull/279/head
+          git checkout FETCH_HEAD -- standalone/uv.lock
+          grep -A1 '^name = "anyio"' standalone/uv.lock
+      - name: Install standalone
+        working-directory: standalone
+        run: uv sync --frozen --group dev --python 3.14
+      - name: Import app
+        working-directory: standalone
+        env:
+          STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
+        run: uv run --frozen python -c "import anyio, storyforge.main; print('anyio', anyio.__version__ if hasattr(anyio, '__version__') else 'ok')"
+      - name: Run tests against standalone (informational)
+        working-directory: standalone
+        env:
+          STORYFORGE_GEMINI_API_KEY: test-fake-key-not-real
+        run: uv run --frozen pytest ../tests -ra -p no:cacheprovider --rootdir .. || true
