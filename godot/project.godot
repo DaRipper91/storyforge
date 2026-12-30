@@ -44,6 +44,10 @@ theme/custom="res://assets/ui/storyforge_theme.tres"
 
 enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg", "res://addons/multimesh_scatter/plugin.cfg", "res://addons/PushDownAutomata/plugin.cfg")
 
+[filesystem]
+
+import/blender/enabled=false
+
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
