@@ -242,13 +242,25 @@ static func _instantiate(rel_path: String, height: float, scale_from_miniature: 
 			ap = AnimationPlayer.new()
 			ap.name = "AnimationPlayer"
 			inst.add_child(ap)
-		ap.add_animation_library(&"humanoid", HumanoidAnimLibrary.get_library(skeleton))
+		ap.add_animation_library(&"humanoid", _procedural_library(skeleton))
 
 	_normalise_height(inst, height * WORLD_SCALE if scale_from_miniature else height)
 	if ap:
 		_set_looping(ap)
 		play_role(ap, "idle")
 	return inst
+
+
+## _set_looping() loops the "talk" clip, which for the procedural set is Interact.
+## CharacterModel plays that same clip as a one-shot from HumanoidAnimLibrary's shared
+## cache, so models built here get their own copy of the library instead.
+static var _procedural_lib: AnimationLibrary = null
+
+
+static func _procedural_library(skeleton: Skeleton3D) -> AnimationLibrary:
+	if _procedural_lib == null:
+		_procedural_lib = HumanoidAnimLibrary.build(skeleton)
+	return _procedural_lib
 
 
 static func _height_for(sprite_key: String) -> float:

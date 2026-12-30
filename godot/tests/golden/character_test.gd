@@ -238,9 +238,16 @@ func _run() -> void:
 	tint_b.free()
 
 	# 5. play() switches clips; walking / one-shots / death behave.
+	# Load a ModelLibrary humanoid first: it loops its own talk clip, and that must not
+	# turn CharacterModel's Interact one-shot into a loop (regression from #287).
+	var npc := ModelLibrary.instantiate_hero("voidwraith", 0.9)
+	if npc != null:
+		npc.free()
 	var cm := CharacterModel.new()
 	get_root().add_child(cm)
 	cm.setup("voidwraith")
+	_check("ModelLibrary leaves the shared Interact clip a one-shot",
+		cm.get_animation_player().get_animation(HumanoidAnimLibrary.CLIP_INTERACT).loop_mode == Animation.LOOP_NONE)
 	_check("starts in Idle", cm.current_clip() == &"Idle")
 	cm.play(&"Run")
 	_check("play(Run) switches to Run", cm.current_clip() == &"Run")
