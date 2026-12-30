@@ -388,7 +388,7 @@ def flow_exploration() -> tuple[dict, list[dict]]:
         "POST /api/action/grid", "POST /api/action/interact_entity",
         "POST /api/action/travel", "POST /api/lobby/set_phase"],
         "description": "Grid moves: legal near/far, onto self, blocked (wall/occupied), "
-                       "out of bounds, negative coord, attack type, unknown actor (500), "
+                       "out of bounds, negative coord, attack type, unknown actor (400), "
                        "wrong phase (lobby/creation/combat), interact non-adjacent / "
                        "NPC cell / generic, interact_entity NPC and unknown target."}
     steps = [

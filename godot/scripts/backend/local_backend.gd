@@ -670,7 +670,7 @@ func _h_grid(ctx: Dictionary) -> Dictionary:
 		return _http_err(409, "grid actions require EXPLORATION phase, currently %s" % str(st["phase"]))
 	var ch: Variant = _manager.get_character(str(action["actor_id"]))
 	if CoreError.is_error(ch):
-		return _server_error()  # StateError is not mapped by this route
+		return _core_failure(ch, 400)
 	var legality := _Rules.check_grid_action(st, ch, action)
 	if not legality["ok"]:
 		return _http_err(400, legality["reason"])
@@ -679,16 +679,16 @@ func _h_grid(ctx: Dictionary) -> Dictionary:
 		return _server_error()
 
 	var dtype := str(diff.get("type", ""))
-	if dtype == "npc_encounter":
+	if dtype == "npc_encounter" or dtype == "enemy_encounter":
 		return _ok({"encounter": diff, "revision": st["revision"]})
 	if dtype == "room_transition":
 		var narrative := "%s steps into %s." % [ch["name"], diff["room_name"]]
 		_manager.append_narration(ch["id"], "narration", narrative)
 		return _ok({"narrative": narrative, "room_transition": diff, "revision": st["revision"]})
-	if dtype != "move":
-		# Python: diff["from"] raises KeyError inside the try, the except
-		# fallback then reads diff["to"] -> KeyError -> HTTP 500 (after the commit).
-		return _server_error()
+	if dtype == "interact":
+		var nothing := "%s finds nothing of interest there." % ch["name"]
+		_manager.append_narration(ch["id"], "action", nothing)
+		return _ok({"narrative": nothing, "revision": st["revision"]})
 	# The AI narrator is unavailable offline: always the built-in fallback text.
 	var narrative2 := "%s moves to (%d, %d)." % [ch["name"], int(diff["to"]["x"]), int(diff["to"]["y"])]
 	_manager.append_narration(ch["id"], "action", narrative2)
@@ -704,7 +704,7 @@ func _h_interact_entity(ctx: Dictionary) -> Dictionary:
 		return _http_err(409, "actions require EXPLORATION phase, currently %s" % str(st["phase"]))
 	var ch: Variant = _manager.get_character(str(v["value"]["actor_id"]))
 	if CoreError.is_error(ch):
-		return _server_error()
+		return _core_failure(ch, 400)
 	var target_id := str(v["value"]["target_id"])
 	var npcs: Dictionary = st["npcs"]
 	if npcs.has(target_id):
