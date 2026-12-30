@@ -20,11 +20,6 @@ on:
       - 'godot/**'
       - '.github/workflows/android-debug.yml'
   workflow_dispatch:
-  # TEMPORARY (removed before review): run once on PR 291 to check the
-  # re-recorded golden fixtures against the GDScript port.
-  pull_request:
-    paths:
-      - '.github/workflows/android-debug.yml'
 
 permissions:
   contents: read
