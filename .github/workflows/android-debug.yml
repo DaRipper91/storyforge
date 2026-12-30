@@ -20,10 +20,6 @@ on:
       - 'godot/**'
       - '.github/workflows/android-debug.yml'
   workflow_dispatch:
-  # TEMPORARY (removed before review): run on PR 293 to check the import fix.
-  pull_request:
-    paths:
-      - '.github/workflows/android-debug.yml'
 
 permissions:
   contents: read
