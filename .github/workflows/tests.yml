@@ -67,6 +67,7 @@ jobs:
           echo "GODOT_BIN=$RUNNER_TEMP/godot" >> "$GITHUB_ENV"
           cat /etc/os-release | head -3; echo "ImageVersion=${ImageVersion:-?}"
       - name: Import with output
+        shell: bash {0}
         run: |
           set -u
           S="$RUNNER_TEMP/scratch"; rm -rf "$S"; mkdir -p "$S"
@@ -75,12 +76,15 @@ jobs:
           start=$(date +%s)
           timeout 900 "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import1.log" 2>&1; echo "import exit=$? secs=$(( $(date +%s) - start ))"
           echo "lines=$(wc -l < "$RUNNER_TEMP/import1.log")"
-          grep -nE 'ERROR|SCRIPT ERROR|Parse Error|Crash|signal|Abort|core dumped|Segmentation' "$RUNNER_TEMP/import1.log" | grep -v 'invalid UID' | head -60
-          tail -25 "$RUNNER_TEMP/import1.log"
+          grep -nE 'I_GoldCoin|P_Red03|reimport|Reimport|import|Import' "$RUNNER_TEMP/import1.log" | grep -v 'invalid UID' | head -40
+          sed -n '1,30p' "$RUNNER_TEMP/import1.log"
+          echo "....."
+          tail -8 "$RUNNER_TEMP/import1.log"
           echo "--- png total: $(find assets -name '*.png' | wc -l), .import: $(find assets -name '*.png.import' | wc -l), ctex: $(ls .godot/imported/*.ctex 2>/dev/null | wc -l)"
           ls -la assets/items/images/ | head -20
           for f in I_GoldCoin P_Red03 A_Armour02; do echo "== $f"; cat assets/items/images/$f.png.import 2>&1 | head -12; ls .godot/imported/ | grep "$f" ; done
       - name: Second import pass
+        shell: bash {0}
         run: |
           cd "$RUNNER_TEMP/scratch"
           start=$(date +%s)
@@ -88,3 +92,8 @@ jobs:
           tail -10 "$RUNNER_TEMP/import2.log"
           echo "--- .import: $(find assets -name '*.png.import' | wc -l), ctex: $(ls .godot/imported/*.ctex 2>/dev/null | wc -l)"
           for f in I_GoldCoin P_Red03; do ls .godot/imported/ | grep "$f" || echo "$f not imported"; done
+      - name: Touch test after two import passes
+        shell: bash {0}
+        run: |
+          cd "$RUNNER_TEMP/scratch"
+          timeout 180 "$GODOT_BIN" --headless --path . -s res://tests/golden/touch_test.gd -- --backend=local "--save-dir=$RUNNER_TEMP/saves" 2>&1 | grep -E 'base items|Parse Error|RESULT|No loader' | head -20
