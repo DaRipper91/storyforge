@@ -3,13 +3,20 @@ from pydantic import BaseModel
 from storyforge.core.models import (
     GridAction, FreeformAction, TurnPhase,
 )
-from storyforge.core.state_manager import StateManager
+from storyforge.core.state_manager import StateError, StateManager
 from storyforge.core import rules, validators
 from storyforge.ai import narrator, interpreter
 from storyforge.api.deps import get_state_manager
 from storyforge.events.bus import event_bus
 
 router = APIRouter(prefix="/api/action", tags=["action"])
+
+
+def _get_actor(state: StateManager, actor_id: str):
+    try:
+        return state.get_character(actor_id)
+    except StateError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/grid")
@@ -25,7 +32,7 @@ async def handle_grid(
                    f"currently {state.current.phase.value}",
         )
     
-    char = state.get_character(action.actor_id)
+    char = _get_actor(state, action.actor_id)
     
     # 1. Python referee validates the move
     legality = rules.check_grid_action(state.current, char, action)
@@ -38,7 +45,7 @@ async def handle_grid(
     # 3. Handle each diff type differently
     diff_type = diff.get("type", "")
 
-    if diff_type == "npc_encounter":
+    if diff_type in ("npc_encounter", "enemy_encounter"):
         # No narration — let the frontend open the encounter overlay
         return {"encounter": diff, "revision": state.current.revision}
 
@@ -46,6 +53,11 @@ async def handle_grid(
         narrative = f"{char.name} steps into {diff['room_name']}."
         await state.append_narration(actor_id=char.id, kind="narration", text=narrative)
         return {"narrative": narrative, "room_transition": diff, "revision": state.current.revision}
+
+    if diff_type == "interact":
+        narrative = f"{char.name} finds nothing of interest there."
+        await state.append_narration(actor_id=char.id, kind="action", text=narrative)
+        return {"narrative": narrative, "revision": state.current.revision}
 
     # Normal move — ask Gemini for flavor text (non-fatal if Gemini is unavailable)
     try:
@@ -72,7 +84,7 @@ async def handle_freeform(
         )
     
     # 1. Build prompt + call Gemini for structured output
-    char = state.get_character(action.actor_id)
+    char = _get_actor(state, action.actor_id)
     response = await interpreter.interpret_freeform(
         state=state.current,
         actor=char,
@@ -119,7 +131,7 @@ async def interact_entity(
             detail=f"actions require EXPLORATION phase, currently {state.current.phase.value}",
         )
     
-    char = state.get_character(action.actor_id)
+    char = _get_actor(state, action.actor_id)
     target_id = action.target_id
     
     # Check if target is an NPC

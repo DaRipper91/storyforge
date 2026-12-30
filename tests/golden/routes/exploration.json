@@ -1,7 +1,7 @@
 {
   "ai_stubs": ["storyforge.ai.narrator.narrate_movement -> raises; /api/action/grid uses its built-in fallback text '<name> moves to (x, y).'", "storyforge.ai.interpreter.interpret_freeform -> assertion if ever reached (freeform is class AI and is not recorded)"],
   "covers": ["POST /api/action/grid", "POST /api/action/interact_entity", "POST /api/action/travel", "POST /api/lobby/set_phase"],
-  "description": "Grid moves: legal near/far, onto self, blocked (wall/occupied), out of bounds, negative coord, attack type, unknown actor (500), wrong phase (lobby/creation/combat), interact non-adjacent / NPC cell / generic, interact_entity NPC and unknown target.",
+  "description": "Grid moves: legal near/far, onto self, blocked (wall/occupied), out of bounds, negative coord, attack type, unknown actor (400), wrong phase (lobby/creation/combat), interact non-adjacent / NPC cell / generic, interact_entity NPC and unknown target.",
   "flow": "exploration",
   "format": "storyforge-route-flow/1",
   "initial": {"main_campaign_dir": "family_campaign_01", "saved_campaigns": [], "seed": "data/seeds/default_campaign.json"},
@@ -1236,7 +1236,7 @@
     {"events": [], "n": 11, "name": "negative coordinate", "pre": [], "request": {"json": {"actor_id": "rook", "target": {"x": -1, "y": 0}, "type": "move"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": [{"ctx": {"ge": 0}, "input": -1, "loc": ["body", "target", "x"], "msg": "Input should be greater than or equal to 0", "type": "greater_than_equal"}]}, "status": 422}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {"events": [], "n": 12, "name": "attack type is v0.2", "pre": [], "request": {"json": {"actor_id": "rook", "target": {"x": 3, "y": 3}, "type": "attack"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": "attacks are v0.2; freeform-narrate it for now"}, "status": 400}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {"events": [], "n": 13, "name": "unknown action type", "pre": [], "request": {"json": {"actor_id": "rook", "target": {"x": 3, "y": 3}, "type": "dance"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": [{"ctx": {"expected": "'move', 'attack' or 'interact'"}, "input": "dance", "loc": ["body", "type"], "msg": "Input should be 'move', 'attack' or 'interact'", "type": "literal_error"}]}, "status": 422}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
-    {"events": [], "n": 14, "name": "unknown actor", "pre": [], "request": {"json": {"actor_id": "nobody", "target": {"x": 3, "y": 3}, "type": "move"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"status": 500, "text": "Internal Server Error"}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
+    {"events": [], "n": 14, "name": "unknown actor", "pre": [], "request": {"json": {"actor_id": "nobody", "target": {"x": 3, "y": 3}, "type": "move"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": "unknown character: nobody"}, "status": 400}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {"events": [], "n": 15, "name": "missing body keys", "pre": [], "request": {"json": {"type": "move"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": [{"input": {"type": "move"}, "loc": ["body", "actor_id"], "msg": "Field required", "type": "missing"}, {"input": {"type": "move"}, "loc": ["body", "target"], "msg": "Field required", "type": "missing"}]}, "status": 422}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {"events": [], "n": 16, "name": "interact non-adjacent", "pre": [], "request": {"json": {"actor_id": "rook", "target": {"x": 0, "y": 0}, "type": "interact"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": "interact target must be adjacent"}, "status": 400}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {"events": [], "n": 17, "name": "interact adjacent NPC cell (jon)", "pre": [], "request": {"json": {"actor_id": "rook", "target": {"x": 10, "y": 8}, "type": "interact"}, "method": "POST", "path": "/api/action/grid", "query": {}}, "response": {"json": {"detail": "interact target must be adjacent"}, "status": 400}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
@@ -1952,7 +1952,7 @@
       "name": "interact adjacent empty floor",
       "pre": [],
       "request": {"json": {"actor_id": "rook", "target": {"x": 10, "y": 10}, "type": "interact"}, "method": "POST", "path": "/api/action/grid", "query": {}},
-      "response": {"status": 500, "text": "Internal Server Error"},
+      "response": {"json": {"narrative": "Rook finds nothing of interest there.", "revision": 10}, "status": 200},
       "rng_bounds": [],
       "rng_script": {},
       "state_after": {
@@ -2059,7 +2059,8 @@
           {"actor_id": null, "kind": "narration", "revision": 5, "text": "The Crooked Tankard's door swings shut behind Rook. Pipe smoke hangs in the rafters, and a bard by the hearth tunes a battered lute.", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 6, "text": "Rook moves to (1, 6).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 7, "text": "Rook moves to (15, 15).", "timestamp": "2026-01-01T12:00:00+00:00"},
-          {"actor_id": "rook", "kind": "action", "revision": 8, "text": "Rook moves to (10, 9).", "timestamp": "2026-01-01T12:00:00+00:00"}
+          {"actor_id": "rook", "kind": "action", "revision": 8, "text": "Rook moves to (10, 9).", "timestamp": "2026-01-01T12:00:00+00:00"},
+          {"actor_id": "rook", "kind": "action", "revision": 10, "text": "Rook finds nothing of interest there.", "timestamp": "2026-01-01T12:00:00+00:00"}
         ],
         "npcs": {
           "bink_bink": {"blocks_movement": false, "description": "D.Anna's cat. Black, with green eyes. Interior guardian of Ironhold Keep. Every 8-12 minutes something in the castle falls off a shelf: Quality Control. Never explained. Snowie's best friend and opposite.", "dialog_history": [], "encounter_id": "pet_bink_bink", "id": "bink_bink", "interactable": true, "name": "Bink Bink", "position": {"x": 7, "y": 1}, "room_id": "ironhold_keep", "schedule": {}, "sprite_key": "npc_cat_black", "target_position": null},
@@ -2301,7 +2302,7 @@
     },
     {"events": [], "n": 21, "name": "interact_entity npc", "pre": [], "request": {"json": {"actor_id": "rook", "target_id": "jon"}, "method": "POST", "path": "/api/action/interact_entity", "query": {}}, "response": {"json": {"encounter": {"encounter_id": "jon_shop", "history": [], "npc_id": "jon", "npc_name": "Jon", "type": "npc_encounter"}, "revision": 10}, "status": 200}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {"events": [], "n": 22, "name": "interact_entity unknown target", "pre": [], "request": {"json": {"actor_id": "rook", "target_id": "chest_9"}, "method": "POST", "path": "/api/action/interact_entity", "query": {}}, "response": {"json": {"detail": "Target not found or not interactable"}, "status": 404}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
-    {"events": [], "n": 23, "name": "interact_entity unknown actor, npc target", "pre": [], "request": {"json": {"actor_id": "nobody", "target_id": "jon"}, "method": "POST", "path": "/api/action/interact_entity", "query": {}}, "response": {"status": 500, "text": "Internal Server Error"}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
+    {"events": [], "n": 23, "name": "interact_entity unknown actor, npc target", "pre": [], "request": {"json": {"actor_id": "nobody", "target_id": "jon"}, "method": "POST", "path": "/api/action/interact_entity", "query": {}}, "response": {"json": {"detail": "unknown character: nobody"}, "status": 400}, "rng_bounds": [], "rng_script": {}, "state_after": {"same_as_previous": true}},
     {
       "events": [{"diff": {"from_room": "central_hub", "room_name": "The Market Square", "to_room": "market_square", "type": "room_transition"}, "revision": 11, "type": "state_diff"}],
       "n": 24,
@@ -2416,6 +2417,7 @@
           {"actor_id": "rook", "kind": "action", "revision": 6, "text": "Rook moves to (1, 6).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 7, "text": "Rook moves to (15, 15).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 8, "text": "Rook moves to (10, 9).", "timestamp": "2026-01-01T12:00:00+00:00"},
+          {"actor_id": "rook", "kind": "action", "revision": 10, "text": "Rook finds nothing of interest there.", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": null, "kind": "narration", "revision": 11, "text": "The party arrives at The Market Square.", "timestamp": "2026-01-01T12:00:00+00:00"}
         ],
         "npcs": {
@@ -2643,6 +2645,7 @@
           {"actor_id": "rook", "kind": "action", "revision": 6, "text": "Rook moves to (1, 6).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 7, "text": "Rook moves to (15, 15).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 8, "text": "Rook moves to (10, 9).", "timestamp": "2026-01-01T12:00:00+00:00"},
+          {"actor_id": "rook", "kind": "action", "revision": 10, "text": "Rook finds nothing of interest there.", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": null, "kind": "narration", "revision": 11, "text": "The party arrives at The Market Square.", "timestamp": "2026-01-01T12:00:00+00:00"}
         ],
         "npcs": {
@@ -2868,6 +2871,7 @@
           {"actor_id": "rook", "kind": "action", "revision": 6, "text": "Rook moves to (1, 6).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 7, "text": "Rook moves to (15, 15).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 8, "text": "Rook moves to (10, 9).", "timestamp": "2026-01-01T12:00:00+00:00"},
+          {"actor_id": "rook", "kind": "action", "revision": 10, "text": "Rook finds nothing of interest there.", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": null, "kind": "narration", "revision": 11, "text": "The party arrives at The Market Square.", "timestamp": "2026-01-01T12:00:00+00:00"}
         ],
         "npcs": {
@@ -3092,6 +3096,7 @@
           {"actor_id": "rook", "kind": "action", "revision": 6, "text": "Rook moves to (1, 6).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 7, "text": "Rook moves to (15, 15).", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 8, "text": "Rook moves to (10, 9).", "timestamp": "2026-01-01T12:00:00+00:00"},
+          {"actor_id": "rook", "kind": "action", "revision": 10, "text": "Rook finds nothing of interest there.", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": null, "kind": "narration", "revision": 11, "text": "The party arrives at The Market Square.", "timestamp": "2026-01-01T12:00:00+00:00"},
           {"actor_id": "rook", "kind": "action", "revision": 14, "text": "Rook moves to (1, 2).", "timestamp": "2026-01-01T12:00:00+00:00"}
         ],
