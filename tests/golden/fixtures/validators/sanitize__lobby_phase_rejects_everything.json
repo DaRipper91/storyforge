@@ -93,6 +93,7 @@
       "narrative_log": [],
       "npcs": {},
       "phase": "lobby",
+      "quest_progress": {"wolfguard_watch": {"accepted_by": null, "completed_by": null, "status": "available"}},
       "revision": 1,
       "rooms": {
         "back_alley": {
